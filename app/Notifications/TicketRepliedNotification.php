@@ -26,11 +26,11 @@ class TicketRepliedNotification extends Notification
     public function toMail($notifiable)
     {
         return (new MailMessage)
-            ->subject('📩 Nouvelle réponse à votre ticket')
+            ->subject('Nouvelle réponse à votre ticket')
             ->greeting('Bonjour ' . $notifiable->name)
             ->line('Une réponse a été apportée à votre ticket :')
-            ->line('📌 Sujet : ' . $this->ticket->subject)
-            ->line('💬 Message : ' . $this->ticket->responses()->latest()->first()->message)
+            ->line('Sujet : ' . $this->ticket->subject)
+            ->line('Message : ' . $this->ticket->responses()->latest()->first()->message)
             ->action('Voir mon ticket', route('client.tickets.show', $this->ticket))
             ->line('Merci d\'utiliser YamsSupport.');
     }

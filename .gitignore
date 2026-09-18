@@ -21,7 +21,3 @@ yarn-error.log
 /.nova
 /.vscode
 /.zed
-
-# Ignore all files in the resources directory except for the lang directory
-/resources/*
-!/resources/lang

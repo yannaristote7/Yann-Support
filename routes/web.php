@@ -17,36 +17,34 @@ use App\Http\Controllers\Auth\ClientRegisterController;
 use App\Http\Controllers\Admin\TicketController as AdminTicketController;
 use App\Http\Controllers\Agent\TicketController as AgentTicketController;
 use App\Http\Controllers\Client\TicketController as ClientTicketController;
-use App\Http\Controllers\Admin\ClientController as ClientController;
-use GuzzleHttp\Client;
+use App\Http\Controllers\Admin\ClientController;
 
-// 🌐 Page d'accueil
+// Page d'accueil
 Route::get('/', function () {
     return view('welcome');
 });
 
-// 🔁 Redirection automatique selon le rôle après login
+// Redirection automatique selon le rôle après login
 Route::get('/redirect-by-role', function () {
     $user = Auth::user();
 
     return match ($user->role) {
         'admin' => redirect()->route('admin.dashboard'),
         'agent' => redirect()->route('agent.dashboard'),
-        
         default => redirect()->route('client.tickets.index'),
     };
 })->middleware('auth')->name('redirect.role');
 
-// ✅ Ajoute ici les routes personnalisées pour l'inscription client
+// Inscription client
 Route::get('/register/client', [ClientRegisterController::class, 'showForm'])->name('client.register');
 Route::post('/register/client', [ClientRegisterController::class, 'submit'])->name('client.register.submit');
 
-// 🧑 Dashboard générique (peu utilisé, mais maintenu)
+// Dashboard générique (peu utilisé, mais maintenu)
 Route::get('/dashboard', function () {
     return view('dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
 
-// 🔐 Espace authentifié (profil, création ticket, notif)
+// Espace authentifié (profil, création ticket, notif)
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
@@ -59,7 +57,7 @@ Route::middleware('auth')->group(function () {
         ->name('notifications.read');
 });
 
-// 👑 Espace Admin
+// Espace Admin
 Route::middleware(['auth', IsAdmin::class])
     ->prefix('admin')
     ->name('admin.')
@@ -77,15 +75,9 @@ Route::middleware(['auth', IsAdmin::class])
 
         // Gestion des services
         Route::resource('services', ServiceController::class)->except(['show']);
-
-        // (Optionnel) Tickets à centraliser pour admin
-        Route::get('/tickets', [AdminTicketController::class, 'index'])->name('tickets.index');
-        Route::get('/tickets/{ticket}', [AdminTicketController::class, 'show'])->name('tickets.show');
-        Route::patch('/tickets/{ticket}/status', [AdminTicketController::class, 'updateStatus'])->name('tickets.updateStatus');
-        
     });
 
-// 👨‍💼 Espace Agent
+// Espace Agent
 Route::middleware(['auth'])->prefix('agent')->name('agent.')->group(function () {
     Route::get('/tickets', [AgentTicketController::class, 'index'])->name('tickets.index');
     Route::get('/tickets/{ticket}', [AgentTicketController::class, 'show'])->name('tickets.show');
@@ -93,13 +85,11 @@ Route::middleware(['auth'])->prefix('agent')->name('agent.')->group(function () 
     Route::get('/dashboard', fn () => view('agent.dashboard'))->name('dashboard');
 });
 
-// 👤 Espace Client
+// Espace Client
 Route::middleware(['auth'])->prefix('client')->name('client.')->group(function () {
     Route::get('/tickets', [ClientTicketController::class, 'index'])->name('tickets.index');
     Route::get('/tickets/{ticket}', [ClientTicketController::class, 'show'])->name('tickets.show');
-    Route::get('/register/client', [ClientRegisterController::class, 'showForm'])->name('client.register');
-    Route::post('/register/client', [ClientRegisterController::class, 'submit'])->name('client.register.submit');
 });
-require __DIR__.'/auth.php';
 
+require __DIR__.'/auth.php';
 

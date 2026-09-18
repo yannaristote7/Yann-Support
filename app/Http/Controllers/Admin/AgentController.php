@@ -1,11 +1,9 @@
 <?php
 
 namespace App\Http\Controllers\Admin;
-use Illuminate\Support\Facades\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
-use App\Models\Ticket;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
@@ -39,9 +37,9 @@ class AgentController extends Controller
         ]);
 
         // Envoi de l'email avec les identifiants
-        Mail::raw("Bonjour,\n\nVotre compte agent a été créé.\n\nEmail : {$request->email}\nMot de passe : {$request->password}\n\nConnectez-vous sur la plateforme YamsDrive.", function ($message) use ($request) {
+        Mail::raw("Bonjour,\n\nVotre compte agent a été créé.\n\nEmail : {$request->email}\nMot de passe : {$request->password}\n\nConnectez-vous sur la plateforme YamsSupport.", function ($message) use ($request) {
             $message->to($request->email)
-                    ->subject("🎫 Votre compte Agent YamsDrive");
+                    ->subject("Votre compte Agent YamsSupport");
         });
 
         return redirect()->route('admin.agents.index')->with('success', 'Agent créé avec succès.');
@@ -78,25 +76,12 @@ class AgentController extends Controller
         // Envoi du nouveau mot de passe par e-mail
         Mail::raw("Bonjour,\n\nVotre mot de passe a été réinitialisé.\nNouveau mot de passe : {$newPassword}", function ($message) use ($agent) {
             $message->to($agent->email)
-                    ->subject("🔐 Nouveau mot de passe - YamsSupport");
+                    ->subject("Nouveau mot de passe - YamsSupport");
         });
 
         return back()->with('success', "Mot de passe réinitialisé. Un e-mail a été envoyé à l'agent.");
     }
 
-    public function respond(Request $request, Ticket $ticket)
-{
-    $request->validate([
-        'response' => 'required|string|max:1000',
-    ]);
-
-    $ticket->responses()->create([
-        'agent_id' => auth::user()->id,
-        'message' => $request->response,
-    ]);
-
-    return back()->with('success', 'Réponse envoyée avec succès.');
-}
 public function destroy(User $agent)
 {
     if ($agent->role !== 'agent') {

@@ -45,14 +45,14 @@ class TicketController extends Controller
     // Créer la réponse
     TicketResponse::create([
         'ticket_id' => $ticket->id,
-        'user_id' => auth::id(),
+        'user_id' => Auth::id(),
         'message' => $request->message,
     ]);
 
     // Mettre à jour le statut du ticket
     $ticket->update(['status' => $request->status]);
 
-    // ✅ Notifier le client par email
+    // Notifier le client par email
     $ticket->user->notify(new TicketRepliedNotification($ticket));
 
     return back()->with('success', 'Réponse envoyée et client notifié.');

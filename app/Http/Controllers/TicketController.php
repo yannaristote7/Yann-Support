@@ -13,19 +13,7 @@ class TicketController extends Controller
 {
     /**
      * Affiche le formulaire de création de ticket.
-     */public function index(Request $request)
-{
-    $query = Ticket::with(['user', 'service']);
-
-    if ($request->filled('status')) {
-        $query->where('status', $request->status);
-    }
-
-    $tickets = $query->latest()->paginate(10);
-
-    return view('admin.tickets.index', compact('tickets'));
-}
-
+     */
     public function create()
     {
         $services = Service::all();
@@ -61,7 +49,7 @@ class TicketController extends Controller
             }
         }
 
-        // 🔔 Notification à tous les agents
+        // Notification à tous les agents
         $agents = User::where('role', 'agent')->get();
         foreach ($agents as $agent) {
             $agent->notify(new TicketCreatedNotification($ticket));

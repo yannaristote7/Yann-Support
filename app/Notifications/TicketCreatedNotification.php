@@ -27,7 +27,7 @@ class TicketCreatedNotification extends Notification
     public function toMail($notifiable)
     {
         return (new MailMessage)
-            ->subject('🎫 Nouveau ticket soumis')
+            ->subject('Nouveau ticket soumis')
             ->greeting('Bonjour ' . $notifiable->name . ',')
             ->line('Un nouveau ticket a été soumis.')
             ->line('Sujet : ' . $this->ticket->subject)
